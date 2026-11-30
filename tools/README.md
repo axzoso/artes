@@ -12,9 +12,16 @@ applicazione si leggono da `~/.claude.json` (server MCP `artes-elementor`, `nova
 | `node tools/rev2/port-css.js` | **genera** `wp/artes-core/artes-rev2.css` da `assets/css/artes.css` + `rev2/css/reset.css` + `rev2/css/adattamenti.css`; le immagini usate nel CSS sono mappate sulla libreria in `rev2/css/immagini.json` (se ne manca una si ferma) |
 | `node tools/rev2/push-asset.js [artes-rev2.css\|artes-rev2.js]` | carica subito CSS/JS del plugin su dev3 (giro veloce) |
 | `mcp.ps1`, `php.ps1 -File x.php [-Max 20000]`, `jerun.ps1`, `flush.php` | chiamate MCP, PHP su dev3 (passato a `eval`: niente `<?php`, si usa `return`; output tagliato a 8000 caratteri), tool JetEngine, svuota cache |
-| `rev2/mcp-client.js` | client MCP in Node: `connetti('novamira'\|'elementor')` → `.call/.callJson/.php` |
+| `rev2/mcp-client.js` | client MCP in Node: `connetti('novamira'\|'elementor')` → `.call/.callJson/.php`; è anche il motore di `mcp.ps1` |
+
+**Novamira 2.0 (approvazioni AI).** Ogni chiamata a Novamira porta una "review" (attenzione 0-10 + frase per il revisore), aggiunta
+in automatico da `mcp-client.js`: 2 per la lettura, 5 se il PHP scrive o lo script gira con `--esegui`/`--rollback`/`--pubblica`;
+si forza con `php(codice, { attention, summary })`, `php.ps1 -Attention N -Summary "…"` o `NOVAMIRA_ATTENTION`/`NOVAMIRA_SUMMARY`.
+Su dev3 da 8 in su la chiamata aspetta l'approvazione in **Novamira → AI Activity**: lo script stampa il link, aspetta (max 30 min)
+e legge il risultato con la CLI `novamira` (profilo `dev3.minimalstudiodev.it`). Nel PHP niente chiamate dinamiche (`$fn()`,
+`call_user_func`, closure richiamate da variabile): vanno sempre in approvazione con attenzione 10.
 | `rev2/cdp-session.js` | Chrome headless riusabile (usato dalle verifiche) |
-| `snapshot-dev3.ps1`, `riserva-moduli.ps1` | snapshot JSON di dev3; copia dei moduli come template `[Riserva]` |
+| `snapshot-dev3.ps1`, `riserva-moduli.ps1` | snapshot JSON di dev3 (sola lettura, in `tools/out/backup-AAAA-MM-GG`); copia dei moduli come template `[Riserva]`. **`riserva-moduli.ps1` è superato**: il template 138 non esiste più e le pagine 152/154 hanno i moduli della rev2, quindi rilanciarlo sovrascriverebbe i file di riserva con i moduli attuali. I template `[Riserva]` 539-541 sono già nella libreria |
 
 ## Verifiche (sola lettura, escono con 1 se qualcosa non va)
 

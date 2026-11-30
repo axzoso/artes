@@ -38,6 +38,12 @@ noindex attivo (`blog_public` = 0) · WPML configurato, selettore automatico nel
 (le email partono dal server: configurare sul dominio definitivo) · icone del sito dal simbolo del logo (plugin, `icone/`; `/favicon.ico` in radice resta 404 finché non si copia il file sul server) ·
 `error_log` in radice svuotato a 0 byte (2026-11-25) · cestino vuoto · allegati inutilizzati eliminati (2026-11-25).
 
+## Plugin di terze parti (2026-11-30)
+Elementor e Elementor Pro 4.4.2 (licenza Pro attiva fino al 2027-11-06), JetEngine 3.9.2, WPML 5.2.0 + String Translation (**nessun
+abbonamento registrato**: niente aggiornamenti), **Novamira 2.0.0** (approvazioni AI, soglia 8, email trattenute durante le chiamate),
+WPvivid 0.9.140 (un solo backup manuale 2026-11-19, **nessuna pianificazione né destinazione esterna**). WordPress 7.1.5, PHP 8.3.
+Mancano: banner cookie, SMTP. Fuso orario UTC e formati `F j, Y` / `g:i a` da portare a Europe/Rome, `j F Y`, `H:i`; XML-RPC attivo.
+
 ## Da fare (decisioni del cliente)
 Dominio definitivo + SMTP + testi legali definitivi · eventuale Yoast (consulente SEO) · pubblicazione delle bozze · attivazione del blog
 (pagina articoli, `node tools/rev2/blog-template.js --pubblica`, versione EN dei template, link "Blog" nell'header) · togliere noindex in produzione.

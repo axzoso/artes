@@ -5,6 +5,17 @@ Voci **brevi** (5-10 righe): data, richiesta, cosa è cambiato, cosa resta. Voce
 
 ---
 
+## 2026-11-30 — Check dello staging e strumenti per Novamira 2.0
+
+- dev3 ha Novamira **2.0.0** con approvazioni AI: ogni chiamata deve portare `novamira_review` (attenzione 0-10, frase, codice
+  richiesta); da 8 in su aspetta l'approvazione in AI Activity. `php.ps1`/`mcp-client.js` vecchi venivano rifiutati.
+- `mcp-client.js` aggiunge la review da solo (2 lettura / 5 scrittura), ripete con il codice delle regole se serve, aspetta le
+  approvazioni e legge il risultato con la CLI `novamira`; `mcp.ps1` ora delega a `mcp-client.js`; `php.ps1` ha `-Attention`/`-Summary`.
+- Tolte le closure richiamate da variabile (vanno sempre in approvazione) da `dev3-dati.js`, `snapshot-dev3.ps1` e `riserva-moduli.ps1` (superato: template 138
+  cancellato). Verificati: verifica-dati 1132/1132, snapshot completo, php.ps1 e mcp.ps1 su Novamira ed Elementor.
+- Check in sola lettura: WPvivid c'è ma con un solo backup manuale (19/11) e senza pianificazione; mancano banner cookie e SMTP;
+  fuso orario UTC, formati data/ora americani, WPML non registrato, XML-RPC attivo. Nessuna modifica al sito.
+
 ## 2026-11-25 — Icone del sito (`artes-core` 1.0.4)
 
 - Favicon dal simbolo del logo (griglia 3×3, colori `#C6C6C5` `#88888D` `#E11417`), ridisegnata a pixel interi: `favicon.ico` 16/32/48,

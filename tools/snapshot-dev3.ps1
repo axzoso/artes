@@ -23,9 +23,11 @@ function Save-Json([string]$name, $data) {
   $hash = (Get-FileHash $p -Algorithm SHA256).Hash.Substring(0, 12)
   "{0,-22} {1,10:N0} byte  sha256:{2}" -f $name, $len, $hash
 }
+# Meta grezzi di un articolo: array_column(... 'meta_value', 'meta_key') scritto per esteso in ogni blocco, perché
+# Novamira 2.0 manda sempre in approvazione le closure richiamate da variabile (prima era $metaOf(...)).
+# Il preambolo finisce con ";" senza a capo e viene concatenato al blocco: niente commenti PHP qui.
 $meta = @'
 global $wpdb;
-$metaOf = function ($id) use ($wpdb) { $m = []; foreach ($wpdb->get_results($wpdb->prepare("SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id=%d ORDER BY meta_id", $id)) as $x) { $m[$x->meta_key] = $x->meta_value; } return $m; };
 '@
 
 # 1. kit e opzioni
@@ -33,18 +35,18 @@ Save-Json 'kit' (Run-Php 'kit' ($meta + @'
 $kit = (int) get_option('elementor_active_kit');
 $opt = [];
 foreach (['blogname','blogdescription','permalink_structure','show_on_front','page_on_front','page_for_posts','wp_page_for_privacy_policy','active_plugins','elementor_pro_theme_builder_conditions','elementor_active_kit','blog_public','site_icon','template','stylesheet','elementor_version','elementor_pro_version'] as $o) { $opt[$o] = get_option($o); }
-return ['kit_id' => $kit, 'kit_meta' => $metaOf($kit), 'opzioni' => $opt];
+return ['kit_id' => $kit, 'kit_meta' => array_column($wpdb->get_results($wpdb->prepare("SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id=%d ORDER BY meta_id", $kit), ARRAY_A), 'meta_value', 'meta_key'), 'opzioni' => $opt];
 '@))
 # 2. classi globali (un articolo "e_global_class" per classe)
 Save-Json 'classi-globali' (Run-Php 'classi' ($meta + @'
 $rows = $wpdb->get_results("SELECT ID, post_name, post_title, post_status, post_content, post_excerpt, menu_order FROM {$wpdb->posts} WHERE post_type='e_global_class' ORDER BY ID");
-$out = []; foreach ($rows as $r) { $out[] = ['post' => $r, 'meta' => $metaOf($r->ID)]; }
+$out = []; foreach ($rows as $r) { $out[] = ['post' => $r, 'meta' => array_column($wpdb->get_results($wpdb->prepare("SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id=%d ORDER BY meta_id", $r->ID), ARRAY_A), 'meta_value', 'meta_key')]; }
 return $out;
 '@))
 # 3. template (header, footer, singoli, archivi)
 Save-Json 'template' (Run-Php 'template' ($meta + @'
 $rows = $wpdb->get_results("SELECT ID, post_title, post_name, post_status, post_type, post_modified FROM {$wpdb->posts} WHERE post_type='elementor_library' AND post_status <> 'trash' ORDER BY ID");
-$out = []; foreach ($rows as $r) { $out[] = ['post' => $r, 'meta' => $metaOf($r->ID)]; }
+$out = []; foreach ($rows as $r) { $out[] = ['post' => $r, 'meta' => array_column($wpdb->get_results($wpdb->prepare("SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id=%d ORDER BY meta_id", $r->ID), ARRAY_A), 'meta_value', 'meta_key')]; }
 return $out;
 '@))
 # 4. pagine (a gruppi di 5, per restare nei tempi della chiamata)
@@ -57,7 +59,7 @@ for ($i = 0; $i -lt $ids.Count; $i += 5) {
   $grp = ($ids[$i..([Math]::Min($i + 4, $ids.Count - 1))]) -join ','
   $pagine += @(Run-Php "pagine$i" ($meta + @"
 `$rows = `$wpdb->get_results("SELECT ID, post_title, post_name, post_status, post_parent, menu_order, post_modified FROM {`$wpdb->posts} WHERE ID IN ($grp) ORDER BY ID");
-`$out = []; foreach (`$rows as `$r) { `$out[] = ['post' => `$r, 'meta' => `$metaOf(`$r->ID)]; }
+`$out = []; foreach (`$rows as `$r) { `$out[] = ['post' => `$r, 'meta' => array_column(`$wpdb->get_results(`$wpdb->prepare("SELECT meta_key, meta_value FROM {`$wpdb->postmeta} WHERE post_id=%d ORDER BY meta_id", `$r->ID), ARRAY_A), 'meta_value', 'meta_key')]; }
 return `$out;
 "@))
 }
@@ -67,7 +69,7 @@ Save-Json 'cpt-e-termini' (Run-Php 'cpt' ($meta + @'
 $out = ['post' => []];
 foreach (['realizzazione', 'brand'] as $t) {
   $rows = $wpdb->get_results($wpdb->prepare("SELECT ID, post_title, post_name, post_status, post_type, menu_order, post_modified FROM {$wpdb->posts} WHERE post_type=%s AND post_status <> 'trash' ORDER BY ID", $t));
-  foreach ($rows as $r) { $out['post'][] = ['post' => $r, 'meta' => $metaOf($r->ID), 'termini' => wp_get_object_terms($r->ID, get_object_taxonomies($t), ['fields' => 'all']), 'immagine_in_evidenza' => (int) get_post_thumbnail_id($r->ID)]; }
+  foreach ($rows as $r) { $out['post'][] = ['post' => $r, 'meta' => array_column($wpdb->get_results($wpdb->prepare("SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id=%d ORDER BY meta_id", $r->ID), ARRAY_A), 'meta_value', 'meta_key'), 'termini' => wp_get_object_terms($r->ID, get_object_taxonomies($t), ['fields' => 'all']), 'immagine_in_evidenza' => (int) get_post_thumbnail_id($r->ID)]; }
 }
 $out['tassonomie'] = [];
 foreach (['settore', 'categoria_brand'] as $tx) { $out['tassonomie'][$tx] = get_terms(['taxonomy' => $tx, 'hide_empty' => false]); }

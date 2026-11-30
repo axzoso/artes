@@ -19,9 +19,22 @@ function Run-Php([string]$name, [string]$code) {
 
 # 1. esportazione dei tre blocchi che contengono un e-form
 $r = Run-Php 'export' @'
-$has = function ($n) use (&$has) { if (($n['elType'] ?? '') === 'e-form' || ($n['widgetType'] ?? '') === 'e-form') { return true; } foreach (($n['elements'] ?? []) as $c) { if ($has($c)) { return true; } } return false; };
-$get = function ($id) use ($has) { $data = json_decode(get_post_meta($id, '_elementor_data', true), true); foreach ((array) $data as $n) { if ($has($n)) { return wp_json_encode($n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); } } return null; };
-return ['contatti' => $get(152), 'preventivo' => $get(154), 'scheda' => $get(138)];
+// visita iterativa (niente closure ricorsive richiamate da variabile: Novamira 2.0 le manda sempre in approvazione)
+$res = [];
+foreach (['contatti' => 152, 'preventivo' => 154, 'scheda' => 138] as $k => $id) {
+  $res[$k] = null;
+  $data = json_decode((string) get_post_meta($id, '_elementor_data', true), true);
+  foreach ((array) $data as $n) {
+    $stack = [$n]; $trovato = false;
+    while ($stack) {
+      $x = array_pop($stack);
+      if (($x['elType'] ?? '') === 'e-form' || ($x['widgetType'] ?? '') === 'e-form') { $trovato = true; break; }
+      foreach (($x['elements'] ?? []) as $c) { $stack[] = $c; }
+    }
+    if ($trovato) { $res[$k] = wp_json_encode($n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); break; }
+  }
+}
+return $res;
 '@
 $nomi = [ordered]@{
   contatti    = @{ file = 'modulo-contatti.sezione.json';              titolo = '[Riserva] Modulo contatti (sezione completa)' }
