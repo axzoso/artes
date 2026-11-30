@@ -12,8 +12,14 @@ $src = Join-Path $d '..\wp\artes-core'
 $out = Join-Path $d 'out'
 New-Item -ItemType Directory -Force $out | Out-Null
 $mcp = Join-Path $d 'mcp.ps1'
-function Ability($name, $params) { & $mcp -Server novamira -Tool mcp-adapter-execute-ability -ArgsJson (@{ ability_name = $name; parameters = $params } | ConvertTo-Json -Depth 8 -Compress) -Max 6000 }
-function RunWp($cliArgs) { (Ability 'novamira/run-wp-cli' @{ args = $cliArgs } | ConvertFrom-Json).data }
+# Novamira 2.0: ogni passaggio dichiara attenzione (scala di Novamira) e una frase per il revisore. Installare o attivare un
+# plugin è "codice che resta sul sito" (7): su dev3 la soglia di approvazione è 8, quindi oggi gira senza attesa.
+$env:NOVAMIRA_REQUEST_ID = 'ip' + (Get-Date -Format 'MMddHHmm')
+function Ability($name, $params, [int]$att = 3, [string]$sum = '') {
+  if (-not $sum) { $sum = "Installazione del plugin artes-core: $name" }
+  & $mcp -Server novamira -Tool mcp-adapter-execute-ability -ArgsJson (@{ ability_name = $name; parameters = $params } | ConvertTo-Json -Depth 8 -Compress) -Max 6000 -Attention $att -Summary $sum
+}
+function RunWp($cliArgs, [int]$att = 7, [string]$sum = '') { (Ability 'novamira/run-wp-cli' @{ args = $cliArgs } $att $sum | ConvertFrom-Json).data }
 
 # 1. pacchetto
 $stage = Join-Path $out 'pkg'
@@ -63,19 +69,19 @@ $za.Dispose()
 "1. pacchetto: $zip ($((Get-Item $zip).Length) byte)"
 
 # 2. upload
-$link = (Ability 'novamira/create-upload-link' @{ path = 'wp-content/uploads/artes-core.zip'; overwrite = $true; expires_in = 300 } | ConvertFrom-Json).data
+$link = (Ability 'novamira/create-upload-link' @{ path = 'wp-content/uploads/artes-core.zip'; overwrite = $true; expires_in = 300 } 3 'Crea un link di caricamento (5 minuti) per lo ZIP del plugin artes-core in wp-content/uploads' | ConvertFrom-Json).data
 $null = Invoke-WebRequest $link.upload_url -Method Put -Headers @{ $link.token_header = $link.upload_token } -InFile $zip -ContentType 'application/zip' -UseBasicParsing -TimeoutSec 120
 "2. caricato su dev3"
 
 # 3. installazione (senza attivare: prima va tolta la vecchia copia della sandbox, che dichiara
 #    le stesse funzioni e farebbe un errore fatale)
-$inst = RunWp @('plugin', 'install', 'wp-content/uploads/artes-core.zip', '--force')
+$inst = RunWp @('plugin', 'install', 'wp-content/uploads/artes-core.zip', '--force') 7 'Installa (sostituisce) il plugin artes-core dallo ZIP caricato, senza attivarlo'
 "3. wp plugin install: exit $($inst.exit_code) | $(($inst.stdout -split "`n" | Where-Object { $_ } | Select-Object -Last 2) -join ' / ')"
 if ($inst.exit_code -ne 0) { "ERRORE: $($inst.stderr)"; return }
 # 4. vecchia copia nella sandbox (se presente): va tolta prima di attivare il plugin
-$del = Ability 'novamira/delete-file' @{ path = 'wp-content/novamira-sandbox/artes-core.php' }
+$del = Ability 'novamira/delete-file' @{ path = 'wp-content/novamira-sandbox/artes-core.php' } 3 'Toglie la vecchia copia di artes-core dalla sandbox di Novamira, se esiste'
 "4. copia sandbox: " + $(if ($del -match '"success":true') { 'rimossa' } else { 'non presente o non rimossa' })
-$act = RunWp @('plugin', 'activate', 'artes-core')
+$act = RunWp @('plugin', 'activate', 'artes-core') 7 'Attiva il plugin artes-core appena installato'
 "   attivazione: exit $($act.exit_code) | $(($act.stdout -split "`n" | Where-Object { $_ } | Select-Object -Last 1)) $($act.stderr)"
 if ($act.exit_code -ne 0) { return }
 # 5-6. kit, cache, verifica
@@ -97,8 +103,9 @@ return [
   'kit' => $kit,
 ];
 '@ | Set-Content $chk -Encoding utf8
-"5-6. verifica: " + (& (Join-Path $d 'php.ps1') -File $chk -Max 1500)
+"5-6. verifica: " + (& (Join-Path $d 'php.ps1') -File $chk -Max 1500 -Attention 3 -Summary 'Svuota il CSS personalizzato del kit Elementor se non vuoto, svuota le cache e legge versione e shortcode di artes-core')
 
 # pulizia dello ZIP caricato
-$null = Ability 'novamira/delete-file' @{ path = 'wp-content/uploads/artes-core.zip' }
+$null = Ability 'novamira/delete-file' @{ path = 'wp-content/uploads/artes-core.zip' } 2 'Cancella lo ZIP di artes-core caricato in wp-content/uploads (già installato)'
+Remove-Item Env:NOVAMIRA_REQUEST_ID -ErrorAction SilentlyContinue
 "zip rimosso da dev3"

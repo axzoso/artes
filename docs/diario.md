@@ -5,6 +5,15 @@ Voci **brevi** (5-10 righe): data, richiesta, cosa è cambiato, cosa resta. Voce
 
 ---
 
+## 2026-11-30 — Novamira via CLI, configurazione MCP ripulita
+
+- `mcp-client.js` parla con Novamira attraverso la CLI `novamira` (OAuth, token nel Gestore credenziali, profilo
+  `dev3.minimalstudiodev.it`) invece del server MCP con password applicazione; risposte nella stessa forma di prima. Attenzione con
+  la scala di Novamira (0 lettura, 3 scrittura, 5 `--esegui`); `install-plugin.ps1` dichiara 7 per installare/attivare.
+- `~/.claude.json` (copia in `~/.claude.json.bak-2026-11-30`): `artes-elementor` anche per `c:/…` (VS Code), tolti
+  `novamira-dev3` (cartella utente) e `novamira-dev3-minimalstud`. Verificati: verifica-dati 1132/1132, snapshot, WP-CLI, Elementor.
+- Da fare sul sito: revocare la password applicazione del vecchio connettore (vedi risposta in chat del 30/11).
+
 ## 2026-11-30 — Check dello staging e strumenti per Novamira 2.0
 
 - dev3 ha Novamira **2.0.0** con approvazioni AI: ogni chiamata deve portare `novamira_review` (attenzione 0-10, frase, codice

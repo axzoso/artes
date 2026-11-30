@@ -17,7 +17,8 @@ Lo storico della costruzione è in `archivio/` e **non va letto** salvo richiest
 
 Staging **`https://dev3.minimalstudiodev.it`** (noindex): WordPress + Hello Elementor + Elementor 4 (widget atomici) + Elementor Pro + JetEngine
 (CPT `realizzazione`, `brand`; tassonomie `settore`, `categoria`, `categoria_brand`) + WPML (it predefinita, en-gb in `/en/`).
-Connettori MCP `artes-elementor` e `novamira-dev3-minimalstud` (in `~/.claude.json`, mai credenziali nel repo): si usano tramite
+Elementor via server MCP `artes-elementor` (ambito locale in `~/.claude.json`), Novamira 2.0 via CLI `novamira` (OAuth, profilo
+`dev3.minimalstudiodev.it`, approvazioni AI: vedi `tools/README.md`); mai credenziali nel repo. Si usano tramite
 `tools/rev2/mcp-client.js` (Node, `.php(codice)`) o `tools/php.ps1 -File x.php` (codice senza `<?php` iniziale, si usa `return`;
 output tagliato a 8000 caratteri, `-Max` per alzarlo). Sola lettura = niente update/delete/flush nelle chiamate PHP.
 

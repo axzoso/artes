@@ -1,7 +1,8 @@
 # tools/ — manutenzione e verifica del sito WordPress
 
-Script Node (22+, senza dipendenze) e PowerShell per lavorare su dev3 da Claude Code. **Nessuna credenziale qui**: URL e password
-applicazione si leggono da `~/.claude.json` (server MCP `artes-elementor`, `novamira-dev3-minimalstud`). I file temporanei e i backup vanno in
+Script Node (22+, senza dipendenze) e PowerShell per lavorare su dev3 da Claude Code. **Nessuna credenziale qui**: Elementor si
+raggiunge con il server MCP `artes-elementor` (ambito locale del progetto in `~/.claude.json`), Novamira con la sua CLI `novamira`
+(OAuth, token nel Gestore credenziali di Windows, profilo `dev3.minimalstudiodev.it`). I file temporanei e i backup vanno in
 `tools/out/` (ignorata da Git). Gli script della costruzione (fasi 1-9, import, conversione delle pagine) sono in `archivio/strumenti-*`.
 
 ## Base
@@ -12,16 +13,17 @@ applicazione si leggono da `~/.claude.json` (server MCP `artes-elementor`, `nova
 | `node tools/rev2/port-css.js` | **genera** `wp/artes-core/artes-rev2.css` da `assets/css/artes.css` + `rev2/css/reset.css` + `rev2/css/adattamenti.css`; le immagini usate nel CSS sono mappate sulla libreria in `rev2/css/immagini.json` (se ne manca una si ferma) |
 | `node tools/rev2/push-asset.js [artes-rev2.css\|artes-rev2.js]` | carica subito CSS/JS del plugin su dev3 (giro veloce) |
 | `mcp.ps1`, `php.ps1 -File x.php [-Max 20000]`, `jerun.ps1`, `flush.php` | chiamate MCP, PHP su dev3 (passato a `eval`: niente `<?php`, si usa `return`; output tagliato a 8000 caratteri), tool JetEngine, svuota cache |
-| `rev2/mcp-client.js` | client MCP in Node: `connetti('novamira'\|'elementor')` → `.call/.callJson/.php`; è anche il motore di `mcp.ps1` |
-
-**Novamira 2.0 (approvazioni AI).** Ogni chiamata a Novamira porta una "review" (attenzione 0-10 + frase per il revisore), aggiunta
-in automatico da `mcp-client.js`: 2 per la lettura, 5 se il PHP scrive o lo script gira con `--esegui`/`--rollback`/`--pubblica`;
-si forza con `php(codice, { attention, summary })`, `php.ps1 -Attention N -Summary "…"` o `NOVAMIRA_ATTENTION`/`NOVAMIRA_SUMMARY`.
-Su dev3 da 8 in su la chiamata aspetta l'approvazione in **Novamira → AI Activity**: lo script stampa il link, aspetta (max 30 min)
-e legge il risultato con la CLI `novamira` (profilo `dev3.minimalstudiodev.it`). Nel PHP niente chiamate dinamiche (`$fn()`,
-`call_user_func`, closure richiamate da variabile): vanno sempre in approvazione con attenzione 10.
+| `rev2/mcp-client.js` | client in Node: `connetti('novamira'\|'elementor')` → `.call/.callJson/.php` (Novamira anche `.ability(nome, input)`); è il motore di `mcp.ps1` e `php.ps1` |
 | `rev2/cdp-session.js` | Chrome headless riusabile (usato dalle verifiche) |
 | `snapshot-dev3.ps1`, `riserva-moduli.ps1` | snapshot JSON di dev3 (sola lettura, in `tools/out/backup-AAAA-MM-GG`); copia dei moduli come template `[Riserva]`. **`riserva-moduli.ps1` è superato**: il template 138 non esiste più e le pagine 152/154 hanno i moduli della rev2, quindi rilanciarlo sovrascriverebbe i file di riserva con i moduli attuali. I template `[Riserva]` 539-541 sono già nella libreria |
+
+**Novamira 2.0 (approvazioni AI).** Ogni chiamata porta una "review" (attenzione 0-10 + frase per il revisore), aggiunta in
+automatico da `mcp-client.js` con la scala di Novamira: 0 lettura, 3 se il PHP scrive o l'Ability non è di lettura, 5 con
+`--esegui`/`--rollback`/`--pubblica`; chi fa di più la dichiara (`php(codice, { attention, summary })`, `php.ps1 -Attention N -Summary
+"…"`, `NOVAMIRA_ATTENTION`/`NOVAMIRA_SUMMARY`; `install-plugin.ps1` usa 7). Su dev3 da 8 in su la chiamata aspetta l'approvazione in
+**Novamira → AI Activity**: lo script stampa il link, aspetta (max 30 min) e poi legge il risultato. Nel PHP niente chiamate
+dinamiche (`$fn()`, `call_user_func`, closure richiamate da variabile): vanno sempre in approvazione con attenzione 10.
+Se la CLI chiede di nuovo l'accesso (token revocato o scaduto): `novamira auth login https://dev3.minimalstudiodev.it --name dev3.minimalstudiodev.it`.
 
 ## Verifiche (sola lettura, escono con 1 se qualcosa non va)
 

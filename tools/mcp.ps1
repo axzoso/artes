@@ -4,13 +4,13 @@ param(
   [string]$ArgsJson = '{}',
   [int]$Max = 6000,
   # Novamira 2.0 (approvazioni AI): livello di attenzione 0-10 e frase per il revisore. Se omessi li calcola
-  # rev2/mcp-client.js (2 = lettura, 5 = il codice scrive). Da 8 in su su dev3 la chiamata aspetta l'approvazione.
+  # rev2/mcp-client.js (0 = lettura, 3 = il codice scrive, 5 con --esegui). Su dev3 da 8 in su si aspetta l'approvazione.
   [int]$Attention = -1,
   [string]$Summary = ''
 )
-# Chiama un tool MCP di dev3. Tutta la logica (credenziali da ~/.claude.json, sessione JSON-RPC, review e attesa delle
-# approvazioni di Novamira 2.0) sta in rev2/mcp-client.js: questo script le passa gli argomenti tramite un file temporaneo
-# (le virgolette del JSON non sopravvivono al passaggio come argomento di un programma esterno su Windows).
+# Chiama un connettore di dev3: Elementor via MCP (server "artes-elementor" in ~/.claude.json), Novamira via la sua CLI
+# (OAuth, profilo dev3.minimalstudiodev.it). Tutta la logica sta in rev2/mcp-client.js: questo script le passa gli argomenti
+# tramite un file temporaneo (le virgolette del JSON non sopravvivono al passaggio come argomento di un programma esterno).
 $out = Join-Path $PSScriptRoot 'out'
 New-Item -ItemType Directory -Force $out | Out-Null
 $tmp = Join-Path $out ("mcp-args-" + [guid]::NewGuid().ToString('N') + '.json')
