@@ -74,7 +74,8 @@ Questa guida è per chi prende in mano il sito senza averlo sviluppato. Si legge
 - Destinatario, oggetto e campi: in Elementor, sulla pagina del modulo.
 - Anti-spam: campo Honeypot (ultimo campo) + limite di link per messaggio (**ARTES → Moduli**).
 - Per provarli senza scrivere al cliente: **ARTES → Moduli → Modalità prova** (ricordarsi di spegnerla).
-- In produzione configurare un servizio SMTP (es. plugin WP Mail SMTP) per evitare che le email finiscano nello spam.
+- Invio delle email: plugin **WP Mail SMTP** (server Aruba della casella `info@artessrl.it`, `smtps.aruba.it`, porta 465, SSL).
+  Se la password della casella cambia, va aggiornata in WP Mail SMTP → Impostazioni; poi "Strumenti → Test email".
 
 ## Aggiornare il plugin
 

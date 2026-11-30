@@ -5,6 +5,14 @@ Voci **brevi** (5-10 righe): data, richiesta, cosa è cambiato, cosa resta. Voce
 
 ---
 
+## 2026-11-30 — WP Mail SMTP
+
+- Installato WP Mail SMTP 4.10.5. Mittente `info@artessrl.it` (forzato, nome "Artes"), server Aruba precompilato
+  (`smtps.aruba.it` 465 SSL, utente `info@artessrl.it`), riepilogo settimanale via email spento. Password **non** inserita (resta al
+  titolare), quindi mailer ancora "PHP": i moduli (destinatario `info@artessrl.it`) continuano a inviare come prima.
+- Controllato: Complianz ha l'integrazione PixelYourSite (+ servizio Facebook): bloccherà il pixel fino al consenso; da aggiornare
+  procedura guidata, banner e pagine legali quando verrà installato.
+
 ## 2026-11-30 — Banner cookie con Complianz
 
 - Installato e attivato Complianz 7.5.9 (wordpress.org). Configurato via `execute-php` caricando la parte admin del plugin

@@ -45,7 +45,11 @@ WPvivid 0.9.140 (un solo backup manuale 2026-11-19, **nessuna pianificazione né
 **Complianz 7.5.9** (banner cookie, 2026-11-30): regione UE, titolare Artes srl, documenti = pagine esistenti Cookie 493 e
 Privacy 3 (EN risolte da WPML), nessuna statistica né terza parte, blocco script attivo, banner 1 "Banner ARTES" (bianco/nero,
 angoli vivi, basso a destra); testi EN in WPML String Translation (contesto `complianz`). Una modifica ai testi IT del banner va
-ritradotta in EN. Manca: SMTP. Fuso orario UTC e formati `F j, Y` / `g:i a` da portare a Europe/Rome, `j F Y`, `H:i`; XML-RPC attivo.
+ritradotta in EN. Con PixelYourSite/pixel Meta: Complianz ha l'integrazione (blocca gli script fino al consenso "Marketing"), ma
+vanno rifatti procedura guidata, messaggio del banner e pagine Cookie/Privacy IT+EN.
+**WP Mail SMTP 4.10.5** (2026-11-30): mittente `info@artessrl.it` (forzato), nome "Artes", server Aruba `smtps.aruba.it:465` SSL,
+utente `info@artessrl.it` precompilati; **password non inserita** e mailer ancora "PHP" finché il titolare non sceglie "Altro SMTP",
+inserisce la password e invia l'email di prova (la posta di artessrl.it è su Aruba: SPF `_spf.aruba.it`, DMARC `p=none`). Fuso orario UTC e formati `F j, Y` / `g:i a` da portare a Europe/Rome, `j F Y`, `H:i`; XML-RPC attivo.
 
 ## Da fare (decisioni del cliente)
 Dominio definitivo + SMTP + testi legali definitivi · eventuale Yoast (consulente SEO) · pubblicazione delle bozze · attivazione del blog
