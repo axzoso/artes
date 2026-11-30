@@ -1,7 +1,7 @@
 # Stato del sito (dev3) — aggiornato al 2026-11-25
 
 ## Plugin
-`artes-core` **1.0.4**: solo design rev2 (modalità selettiva e design v1 rimossi), menu **ARTES** in amministrazione (Stato, SEO, Moduli,
+`artes-core` **1.0.5**: solo design rev2 (modalità selettiva e design v1 rimossi), menu **ARTES** in amministrazione (Stato, SEO, Moduli,
 Testi e lingue, Stile, Manutenzione, Guida), riquadro "SEO ARTES" negli editor, caratteri locali (nessuna richiesta a Google),
 compatibile con Yoast/Rank Math/AIOSEO (si fa da parte), etichette EN dei CPT nei feed, `sizes` responsive e priorità LCP automatici sugli
 `<img>` di Elementor. Opzioni: `artes_seo_archives`, `artes_antispam_max_link` (3),
@@ -42,7 +42,10 @@ noindex attivo (`blog_public` = 0) · WPML configurato, selettore automatico nel
 Elementor e Elementor Pro 4.4.2 (licenza Pro attiva fino al 2027-11-06), JetEngine 3.9.2, WPML 5.2.0 + String Translation (**nessun
 abbonamento registrato**: niente aggiornamenti), **Novamira 2.0.0** (approvazioni AI, soglia 8, email trattenute durante le chiamate),
 WPvivid 0.9.140 (un solo backup manuale 2026-11-19, **nessuna pianificazione né destinazione esterna**). WordPress 7.1.5, PHP 8.3.
-Mancano: banner cookie, SMTP. Fuso orario UTC e formati `F j, Y` / `g:i a` da portare a Europe/Rome, `j F Y`, `H:i`; XML-RPC attivo.
+**Complianz 7.5.9** (banner cookie, 2026-11-30): regione UE, titolare Artes srl, documenti = pagine esistenti Cookie 493 e
+Privacy 3 (EN risolte da WPML), nessuna statistica né terza parte, blocco script attivo, banner 1 "Banner ARTES" (bianco/nero,
+angoli vivi, basso a destra); testi EN in WPML String Translation (contesto `complianz`). Una modifica ai testi IT del banner va
+ritradotta in EN. Manca: SMTP. Fuso orario UTC e formati `F j, Y` / `g:i a` da portare a Europe/Rome, `j F Y`, `H:i`; XML-RPC attivo.
 
 ## Da fare (decisioni del cliente)
 Dominio definitivo + SMTP + testi legali definitivi · eventuale Yoast (consulente SEO) · pubblicazione delle bozze · attivazione del blog

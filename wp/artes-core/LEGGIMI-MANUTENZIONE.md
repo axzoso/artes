@@ -62,6 +62,13 @@ Questa guida è per chi prende in mano il sito senza averlo sviluppato. Si legge
 - Indirizzi inglesi: slug delle pagine inglesi; le basi `/en/projects/` e `/en/brand-partners/` sono in WPML → Traduzione stringhe, contesto "WordPress".
 - Senza WPML: l'alternativa più vicina è **Polylang** (gratuito), che legge `wpml-config.xml` e supporta le funzioni WPML usate dal plugin; la traduzione delle basi dei tipi di contenuto andrebbe aggiunta al plugin. Provare sempre su una copia del sito.
 
+## Cookie
+
+- Banner: plugin **Complianz** (Complianz → Impostazioni / Banner di consenso). Testi inglesi del banner in WPML → Traduzione stringhe,
+  contesto "complianz": se si cambia un testo italiano va ritradotto.
+- Un link con indirizzo `#gestisci-cookie` in qualunque testo riapre il banner (lo gestisce `artes-rev2.js`; usato nella Cookie policy).
+- Se si aggiungono statistiche, mappe o video incorporati: aggiornare Complianz (procedura guidata) e le pagine Cookie/Privacy policy.
+
 ## Moduli di contatto
 
 - Destinatario, oggetto e campi: in Elementor, sulla pagina del modulo.

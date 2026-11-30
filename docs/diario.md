@@ -5,6 +5,18 @@ Voci **brevi** (5-10 righe): data, richiesta, cosa è cambiato, cosa resta. Voce
 
 ---
 
+## 2026-11-30 — Banner cookie con Complianz
+
+- Installato e attivato Complianz 7.5.9 (wordpress.org). Configurato via `execute-php` caricando la parte admin del plugin
+  (`CMPLZ_DOING_SYSTEM_STATUS`; `wp eval` è vietato da Novamira): stesse funzioni della procedura guidata (`cmplz_update_option`,
+  `cmplz_finish_wizard`). Dati e scelte in `docs/stato-sito.md`.
+- Banner con i colori della grafica; 17 testi tradotti in EN (WPML ST, testi ufficiali Complianz en_GB). Verificati IT/EN a 1440 e
+  390 (visibile, link alle policy della lingua giusta, 0 px di scroll orizzontale), SEO 51/51, salute 8/8.
+- Poi (stesso giorno): Privacy 3/1301 e Cookie 493/1302 corrette in Elementor (font locali, niente servizi esterni, cookie reali:
+  lingua WPML 1 g e `cmplz_*` 365 g); messaggio del banner riscritto ("solo cookie tecnici") IT + EN. Elementor toglie le classi dai
+  link nei paragrafi: `artes-core` **1.0.5** fa riaprire il banner ai link `#gestisci-cookie` (Cookie policy IT/EN). Verificati a
+  1440/390 (link riapre il banner), SEO 51/51, salute 12/12, redirect 17/17.
+
 ## 2026-11-30 — Novamira via CLI, configurazione MCP ripulita
 
 - `mcp-client.js` parla con Novamira attraverso la CLI `novamira` (OAuth, token nel Gestore credenziali, profilo

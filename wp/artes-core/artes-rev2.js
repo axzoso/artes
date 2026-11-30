@@ -796,7 +796,20 @@
     update();
   }
 
+  /* Link "gestisci il consenso" nei testi (href="#gestisci-cookie"): Elementor non conserva la classe del link, quindi qui si
+     riapre il banner di Complianz cliccando il suo pulsante "Gestisci consenso". Senza Complianz il link non fa nulla. */
+  function initGestisciCookie() {
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href="#gestisci-cookie"]') : null;
+      if (!a) return;
+      e.preventDefault();
+      var btn = document.querySelector('button.cmplz-manage-consent');
+      if (btn) btn.click();
+    });
+  }
+
   function init() {
+    initGestisciCookie();
     decora();
     marcaAttivo();
     initDrops();
