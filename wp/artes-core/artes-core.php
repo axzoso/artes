@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ARTES Core
  * Description: Logica su misura del sito ARTES (rev2): modalità globale rev2, dati dei cicli Elementor, shortcode, redirect 301, SEO on-page, i18n/WPML, gestione allegati moduli e asset CSS/JS del sito.
- * Version:     1.0.5
+ * Version:     1.0.6
  * Text Domain: artes-core
  * Domain Path: /languages
  *
@@ -24,7 +24,7 @@ if ( defined( 'ARTES_CORE_VERSION' ) ) {
 	return;
 }
 
-define( 'ARTES_CORE_VERSION', '1.0.5' );
+define( 'ARTES_CORE_VERSION', '1.0.6' );
 
 // Pagina "ARTES" nel menu di amministrazione (impostazioni, controlli, manutenzione, guida) e riquadro "SEO ARTES" negli editor.
 if ( is_admin() ) {
@@ -2751,4 +2751,33 @@ add_action(
 		echo '<link rel="apple-touch-icon" href="' . $url( 'apple-touch-icon.png' ) . '">' . "\n";
 	},
 	3
+);
+
+/**
+ * Mantiene gli URL di CPT e tassonomie indipendenti dal prefisso `/blog/` dei permalink articoli.
+ */
+add_filter(
+	'register_post_type_args',
+	function ( $args, $post_type ) {
+		if ( in_array( $post_type, array( 'realizzazione', 'brand' ), true ) ) {
+			$args['rewrite'] = is_array( $args['rewrite'] ?? null ) ? $args['rewrite'] : array();
+			$args['rewrite']['with_front'] = false;
+		}
+		return $args;
+	},
+	20,
+	2
+);
+
+add_filter(
+	'register_taxonomy_args',
+	function ( $args, $taxonomy ) {
+		if ( in_array( $taxonomy, array( 'settore', 'categoria', 'categoria_brand' ), true ) ) {
+			$args['rewrite'] = is_array( $args['rewrite'] ?? null ) ? $args['rewrite'] : array();
+			$args['rewrite']['with_front'] = false;
+		}
+		return $args;
+	},
+	20,
+	2
 );
