@@ -5,6 +5,15 @@ Voci **brevi** (5-10 righe): data, richiesta, cosa è cambiato, cosa resta. Voce
 
 ---
 
+## 2026-12-17 — Go-live su `www.artessrl.it`, WP Fastest Cache, WPvivid e migrazione a Yoast SEO
+
+- Collegati Novamira CLI (profilo `www.artessrl.it`) e server MCP `artes-elementor` al dominio di produzione su Aruba (Apache, WP 7.2, PHP 8.3.37).
+- Check post-migrazione e pulizie: sostituite **147 stringhe WPML** (`wpwo_icl_string_translations`) che puntavano ancora a `dev3.minimalstudiodev.it`; impostati fuso orario `Europe/Rome`, formato data/ora italiano (`j F Y` / `H:i`), commenti e pingback chiusi, `WP_MEMORY_LIMIT` (`256M`) e `DISALLOW_FILE_EDIT` (`true`) in `wp-config.php`; disattivato *Better Search Replace*.
+- Installato e configurato **WP Fastest Cache 1.5.7** (cache pagina, esclusione utenti loggati, Gzip, Browser Caching, Disable Emojis; spento `e_element_cache` in Elementor per compatibilità; Minify/Combine lasciati spenti per Elementor/Complianz). Verificato su IT e EN (200 OK, 0 residui staging).
+- Attivata la pianificazione settimanale di **WPvivid** (`files+db`, locale, max 3 backup). Verificato **Complianz** (0 residui staging, 4 pagine legali IT/EN attive).
+- Installati **Yoast SEO 29.1** e **WPML SEO 6.0.0** e migrati **228 campi SEO** da `artes-core` (112 titoli, 112 meta description IT/EN, archivi `realizzazione` e `brand`), attivando Open Graph, Twitter Card, Schema JSON-LD e `sitemap_index.xml` (`artes-core` si disattiva automaticamente lato SEO).
+- Restano al cliente/agenzia: password SMTP `info@artessrl.it` in WP Mail SMTP, accesso Search Console (`sitemap_index.xml`) + GA4 (da collegare via Complianz e poi rilanciare scansione cookie dal browser).
+
 ## 2026-11-30 — WP Mail SMTP
 
 - Installato WP Mail SMTP 4.10.5. Mittente `info@artessrl.it` (forzato, nome "Artes"), server Aruba precompilato
